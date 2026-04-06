@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADR — 選ばれた商談だけを、取りに行く | DigiMan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary-blue: #1155cc;
+  --primary-cyan: #00a2da;
+  --primary-yellow: #e8d335;
+  --primary-red: #e04f24;
+  --blue-50: #e7eefb;
+  --blue-100: #c2d6f9;
+  --blue-200: #86aaec;
+  --blue-300: #437ce1;
+  --blue-400: #1155cc;
+  --blue-500: #0c3d93;
+  --blue-600: #082558;
+  --cyan-50: #eff8fa;
+  --cyan-300: #00a2da;
+  --gray-50: #fafaff;
+  --gray-100: #f9f9fc;
+  --gray-200: #e4e8ef;
+  --gray-300: #d0d4dc;
+  --gray-500: #787b7f;
+  --gray-600: #434547;
+  --text-dark: #434547;
+  --text-light: #787b7f;
+  --text-muted: #688dce;
+  --bg-white: #FFFFFF;
+  --bg-light: #f9f9fc;
+  --border-color: #e4e8ef;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans JP', 'Poppins', sans-serif;
+  color: var(--text-dark);
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+
+.en { font-family: 'Poppins', sans-serif; }
+
+/* ===== Hero ===== */
+.hero {
+  background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-400) 50%, var(--primary-cyan) 100%);
+  color: #fff;
+  padding: 100px 40px 80px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -30%;
+  left: -10%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.hero-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 8px 24px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  margin-bottom: 32px;
+}
+.hero h1 {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 24px;
+  letter-spacing: 0.02em;
+}
+.hero h1 span {
+  display: block;
+  font-size: 20px;
+  font-weight: 400;
+  opacity: 0.85;
+  margin-top: 12px;
+  letter-spacing: 0.04em;
+}
+.hero p {
+  font-size: 16px;
+  max-width: 640px;
+  margin: 0 auto 40px;
+  opacity: 0.9;
+  line-height: 2;
+}
+.btn-primary {
+  display: inline-block;
+  background: #fff;
+  color: var(--primary-blue);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 16px 48px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.3s;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  margin: 32px auto 32px;
+  max-width: 640px;
+}
+.hero-stat { text-align: center; }
+.hero-stat-number {
+  font-family: 'Poppins', sans-serif;
+  font-size: 52px;
+  font-weight: 700;
+  color: var(--primary-yellow);
+  line-height: 1.1;
+}
+.hero-stat-number span {
+  font-size: 22px;
+  display: inline;
+  opacity: 0.85;
+}
+.hero-stat-label {
+  font-size: 13px;
+  opacity: 0.85;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+.hero-stat-divider {
+  width: 1px;
+  height: 60px;
+  background: rgba(255,255,255,0.25);
+}
+.hero-sub {
+  margin-top: 20px;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* ===== Section共通 ===== */
+section { padding: 80px 40px; }
+.container { max-width: 1080px; margin: 0 auto; }
+.section-label {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary-blue);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.section-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+.section-desc {
+  font-size: 15px;
+  color: var(--text-light);
+  margin-bottom: 48px;
+  max-width: 640px;
+}
+
+/* ===== Problems ===== */
+.problems { background: var(--bg-light); }
+.problem-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+.problem-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 32px 28px;
+  border: 1px solid var(--border-color);
+  position: relative;
+}
+.problem-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-red), #ec724e);
+  border-radius: 12px 12px 0 0;
+}
+.problem-icon {
+  font-size: 32px;
+  margin-bottom: 16px;
+}
+.problem-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.problem-card p {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.8;
+}
+.problem-conclusion {
+  margin-top: 40px;
+  background: linear-gradient(135deg, var(--blue-50), var(--cyan-50));
+  border-radius: 12px;
+  padding: 28px 32px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+.problem-conclusion strong { color: var(--primary-blue); }
+.enterprise-highlight {
+  margin-top: 32px;
+  background: linear-gradient(135deg, var(--blue-600), var(--blue-400));
+  color: #fff;
+  border-radius: 16px;
+  padding: 40px 48px;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+.enterprise-highlight-number {
+  font-family: 'Poppins', sans-serif;
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--primary-yellow);
+  white-space: nowrap;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.enterprise-highlight-number span { font-size: 32px; }
+.enterprise-highlight-text {
+  font-size: 15px;
+  line-height: 1.9;
+}
+.enterprise-highlight-text strong { color: var(--primary-yellow); }
+
+/* ===== About ===== */
+.about-box {
+  background: linear-gradient(135deg, var(--blue-600), var(--blue-400));
+  color: #fff;
+  border-radius: 16px;
+  padding: 48px;
+  margin-bottom: 48px;
+}
+.about-box h3 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.8;
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+}
+.about-box p {
+  font-size: 17px;
+  line-height: 2;
+}
+.about-box strong { color: var(--primary-yellow); }
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.feature-card {
+  background: var(--bg-light);
+  border-radius: 12px;
+  padding: 32px 28px;
+  border: 1px solid var(--border-color);
+  text-align: center;
+}
+.feature-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--blue-50);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 28px;
+}
+.feature-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--primary-blue);
+}
+.feature-card p {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.8;
+}
+
+/* ===== Comparison Table ===== */
+.comparison-table {
+  margin-bottom: 48px;
+  overflow-x: auto;
+}
+.comparison-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.comparison-table th, .comparison-table td {
+  padding: 14px 20px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-color);
+}
+.comparison-table thead th {
+  background: var(--bg-light);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text-light);
+}
+.comparison-table thead th.highlight {
+  background: var(--primary-blue);
+  color: #fff;
+  border-radius: 8px 8px 0 0;
+}
+.comparison-table td.highlight {
+  background: var(--blue-50);
+  color: var(--primary-blue);
+  font-weight: 700;
+}
+.comparison-table .row-label {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-dark);
+  background: var(--bg-light);
+}
+
+/* ===== Process ===== */
+.process { background: var(--bg-light); }
+.steps { display: flex; flex-direction: column; gap: 0; position: relative; margin-top: 40px; }
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 32px 0;
+  position: relative;
+}
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 31px;
+  top: 80px;
+  bottom: 0;
+  width: 2px;
+  background: var(--blue-100);
+}
+.step-number {
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, var(--blue-400), var(--primary-cyan));
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.step-content { flex: 1; padding-top: 8px; }
+.step-content h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.step-content p {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.8;
+}
+
+/* ===== Pricing ===== */
+.pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 40px; }
+.pricing-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px;
+  border: 1px solid var(--border-color);
+}
+.pricing-card.highlight {
+  background: linear-gradient(135deg, var(--blue-600), var(--blue-400));
+  color: #fff;
+  border: none;
+}
+.pricing-card h3 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+.pricing-card.highlight h3 {
+  border-bottom-color: rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.8);
+}
+.pricing-big {
+  font-family: 'Poppins', sans-serif;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.pricing-card.highlight .pricing-big { color: var(--primary-yellow); }
+.pricing-unit { font-size: 14px; color: var(--text-light); margin-bottom: 24px; }
+.pricing-card.highlight .pricing-unit { color: rgba(255,255,255,0.7); }
+.pricing-list { list-style: none; }
+.pricing-list li {
+  font-size: 14px;
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pricing-list li::before {
+  content: '✓';
+  color: var(--primary-blue);
+  font-weight: 700;
+  font-size: 16px;
+}
+.pricing-card.highlight .pricing-list li::before { color: var(--primary-yellow); }
+.pricing-card.highlight .pricing-list li { color: rgba(255,255,255,0.9); }
+.definition-box {
+  margin-top: 40px;
+  background: var(--blue-50);
+  border-radius: 12px;
+  padding: 32px;
+  border-left: 4px solid var(--primary-blue);
+}
+.definition-box h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary-blue);
+  margin-bottom: 16px;
+}
+.definition-box ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.definition-box li {
+  font-size: 14px;
+  padding-left: 20px;
+  position: relative;
+}
+.definition-box li::before {
+  content: '●';
+  position: absolute;
+  left: 0;
+  color: var(--primary-blue);
+  font-size: 8px;
+  top: 6px;
+}
+
+/* ===== Strength ===== */
+.strength { background: var(--bg-light); }
+.strength-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+.strength-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 32px 28px;
+  border: 1px solid var(--border-color);
+  text-align: center;
+}
+.strength-card .icon {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--blue-50), var(--cyan-50));
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 24px;
+}
+.strength-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--primary-blue);
+}
+.strength-card p {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.8;
+}
+.not-outsource {
+  margin-top: 40px;
+  background: linear-gradient(135deg, var(--blue-600), var(--blue-500));
+  color: #fff;
+  border-radius: 12px;
+  padding: 32px 40px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.8;
+}
+.not-outsource em {
+  font-style: normal;
+  color: var(--primary-yellow);
+}
+
+/* ===== CTA ===== */
+.cta {
+  background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-400) 50%, var(--primary-cyan) 100%);
+  color: #fff;
+  text-align: center;
+  padding: 80px 40px;
+}
+.cta h2 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.cta p {
+  font-size: 16px;
+  opacity: 0.9;
+  margin-bottom: 40px;
+  line-height: 2;
+}
+
+/* ===== Footer ===== */
+footer {
+  background: var(--gray-600);
+  color: rgba(255,255,255,0.5);
+  text-align: center;
+  padding: 24px 40px;
+  font-size: 12px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .hero { padding: 60px 24px 50px; }
+  .hero h1 { font-size: 28px; }
+  .hero h1 span { font-size: 16px; }
+  section { padding: 60px 24px; }
+  .section-title { font-size: 24px; }
+  .problem-cards,
+  .features,
+  .strength-cards { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .step { gap: 20px; }
+  .step-number { width: 48px; height: 48px; font-size: 12px; }
+  .pricing-big { font-size: 36px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge"><span class="en">BDR</span>でもない。<span class="en">SDR</span>でもない。新しい新規開拓の形。</div>
+    <h1>
+      <span class="en" style="font-size:16px;opacity:0.7;display:block;margin-bottom:8px;font-weight:500;">ADR — Asset Development Representative</span>
+      御社に合わないアポは、<br>1件もいりません。
+      <span>ADRだから、エンプラの部長・役員クラスのアポが組める。</span>
+    </h1>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-number en">70<span>%</span>以上</div>
+        <div class="hero-stat-label">創出アポが<br>部長・役員クラス</div>
+      </div>
+      <div class="hero-stat-divider"></div>
+      <div class="hero-stat">
+        <div class="hero-stat-number en">0<span>円</span></div>
+        <div class="hero-stat-label">成果が出るまで<br>費用ゼロ</div>
+      </div>
+      <div class="hero-stat-divider"></div>
+      <div class="hero-stat">
+        <div class="hero-stat-number en">3<span>ヶ月</span></div>
+        <div class="hero-stat-label">短期集中で<br>商談を創出</div>
+      </div>
+    </div>
+    <p>DigiManが保有するアセットとデータから、御社にとって本当に価値のある企業だけを厳選。<br>エンタープライズの部長・役員クラスとの商談を創出する営業開発ソリューション。</p>
+    <a href="#contact" class="btn-primary">無料相談する</a>
+    <p class="hero-sub">初期費用0円・月額固定費0円・完全成果報酬</p>
+  </div>
+</section>
+
+<!-- Problems -->
+<section class="problems">
+  <div class="container">
+    <p class="section-label en">Problem</p>
+    <h2 class="section-title">こんな課題、ありませんか？</h2>
+    <div class="problem-cards">
+      <div class="problem-card">
+        <div class="problem-icon">📉</div>
+        <h3>アポの"数"は取れるが、<br>商談化しない</h3>
+        <p>テレアポ代行やフォーム営業で件数は出るが、相手に課題意識がなく空振りが続く。営業リソースだけが消耗していく。</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🎯</div>
+        <h3>ターゲットが曖昧で、<br>誰に当たるべきかわからない</h3>
+        <p>リストはあるが優先順位がつけられない。結局「数を打つ」しかなく、非効率な営業活動が続いている。</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🔒</div>
+        <h3>決裁者に<br>たどり着けない</h3>
+        <p>担当者レベルの接点は作れても、意思決定者との商談に発展しない。受注までの距離が遠い。</p>
+      </div>
+    </div>
+    <div class="problem-conclusion">
+      共通する原因は<strong>「誰に・どう当たるか」の設計不足</strong>です。<br>ADRは、この課題を根本から解決します。
+    </div>
+    <div class="enterprise-highlight">
+      <div class="enterprise-highlight-number en">70<span>%</span>以上</div>
+      <div class="enterprise-highlight-text">
+        <strong>ADRが創出するアポの70%以上が、部長・役員クラス。</strong><br>
+        担当者止まりの商談とは、ここが違います。エンタープライズの意思決定者に直接届くから、受注率が変わります。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About ADR -->
+<section class="about">
+  <div class="container">
+    <p class="section-label en">Solution</p>
+    <h2 class="section-title">ADRとは</h2>
+    <div class="about-box">
+      <h3 class="en">ASSET DEVELOPMENT REPRESENTATIVE</h3>
+      <p>BDRでもSDRでもない、新しい新規開拓の形。<br>ADRとは、DigiManが保有するリスト・過去接点・市場データを活用し、クライアントに最適なターゲット企業を選定したうえで、3ヶ月間で<strong>エンタープライズの部長・役員クラスとの商談</strong>を創出する<strong>完全成果報酬型</strong>の営業開発ソリューションです。</p>
+    </div>
+    <div class="comparison-table">
+      <table>
+        <thead>
+          <tr><th></th><th>SDR</th><th>BDR</th><th class="highlight">ADR</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="row-label">リードソース</td><td>インバウンド</td><td>アウトバウンド（新規）</td><td class="highlight">保有アセット+市場データ</td></tr>
+          <tr><td class="row-label">ターゲット層</td><td>問い合わせ企業</td><td>リスト企業全般</td><td class="highlight">エンプラ決裁者に特化</td></tr>
+          <tr><td class="row-label">アポの質</td><td>温度差あり</td><td>担当者レベル中心</td><td class="highlight">70%以上が部長・役員</td></tr>
+          <tr><td class="row-label">アプローチ</td><td>反響対応</td><td>量重視の架電</td><td class="highlight">仮説設計×マルチチャネル</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>アセット起点</h3>
+        <p>ゼロからのリスト作成ではなく、DigiManが保有する「確度の高い母集団」からスタート。過去接点・業界データを活かし、最初から精度の高いアプローチを実現します。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>ピンポイントターゲティング</h3>
+        <p>業界・規模・部署・役職でスコアリングし、ホワイトリストを作成。「当たるべき企業」だけに絞り込み、<strong>創出アポの70%以上が部長・役員クラス</strong>です。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💡</div>
+        <h3>仮説提案型アプローチ</h3>
+        <p>「なぜ今、この企業に、この提案が刺さるのか」を仮説設計したうえでアプローチ。相手の関心を引く理由を持って商談を創出します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Process -->
+<section class="process">
+  <div class="container">
+    <p class="section-label en">Process</p>
+    <h2 class="section-title">5つのSTEPで商談を創出</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number en">STEP 1</div>
+        <div class="step-content">
+          <h3>ターゲット設計</h3>
+          <p>御社の商材・強みをヒアリングし、業界・規模・部署・役職を掛け合わせた理想のターゲット像を定義。ホワイトリストを作成します。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number en">STEP 2</div>
+        <div class="step-content">
+          <h3>スコアリング</h3>
+          <p>ホワイトリストから約150社をリストアップし、過去接点・市場動向・課題仮説をもとに優先度スコアを付与。上位から順にアプローチします。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number en">STEP 3</div>
+        <div class="step-content">
+          <h3>アプローチ設計</h3>
+          <p>ターゲットごとに「なぜ今、この提案が刺さるか」の仮説を設計。DM文面・架電スクリプトを個別最適化します。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number en">STEP 4</div>
+        <div class="step-content">
+          <h3>接触・商談創出</h3>
+          <p>DM×架電を同期させたマルチチャネルアプローチで接触。決裁・準決裁レイヤーとの商談を創出します。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number en">STEP 5</div>
+        <div class="step-content">
+          <h3>改善・チューニング</h3>
+          <p>毎週の振り返りで反応率・商談化率を分析。ターゲット・メッセージ・タイミングを継続的に最適化します。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section class="pricing">
+  <div class="container">
+    <p class="section-label en">Pricing</p>
+    <h2 class="section-title">成果定義・料金</h2>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <h3>期間</h3>
+        <div class="pricing-big en">3<span style="font-size:24px">ヶ月</span></div>
+        <p class="pricing-unit">12週間を1タームとして実施</p>
+        <ul class="pricing-list">
+          <li>毎週の改善レポート提出</li>
+          <li>ターゲット・メッセージの継続最適化</li>
+          <li>期間中の追加費用なし</li>
+        </ul>
+      </div>
+      <div class="pricing-card highlight">
+        <h3>完全成果報酬</h3>
+        <div class="pricing-big">0<span style="font-size:24px;color:rgba(255,255,255,0.7)">円〜</span></div>
+        <p class="pricing-unit">成果が出なければ費用は一切かかりません</p>
+        <ul class="pricing-list">
+          <li>初期費用：0円</li>
+          <li>月額固定費：0円</li>
+          <li>1アポイントあたり固定単価</li>
+          <li>有効アポイントのみカウント</li>
+        </ul>
+      </div>
+    </div>
+    <div class="definition-box">
+      <h4>「有効アポイント」の定義</h4>
+      <ul>
+        <li><strong>決裁者 or 準決裁者</strong>との商談であること</li>
+        <li><strong>課題認識あり</strong>、または提案仮説に対する<strong>関心あり</strong></li>
+        <li><strong>商談が実施された</strong>（実施ベース）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Strength -->
+<section class="strength">
+  <div class="container">
+    <p class="section-label en">Why DigiMan</p>
+    <h2 class="section-title">なぜADRはDigiManにしかできないのか</h2>
+    <div class="strength-cards">
+      <div class="strength-card">
+        <div class="icon">🧠</div>
+        <h3>仮説設計力</h3>
+        <p>キーエンス出身メンバーを中心に培った「顧客課題を先読みする力」。エンプラの部長・役員クラスに刺さる仮説を設計し、意思決定者との商談を創出します。</p>
+      </div>
+      <div class="strength-card">
+        <div class="icon">⚡</div>
+        <h3>実行力（量×質）</h3>
+        <p>月間数万件のアプローチ実績を持つオペレーション基盤。量をこなしながらも、1件1件の質を落とさない体制を構築。</p>
+      </div>
+      <div class="strength-card">
+        <div class="icon">🤖</div>
+        <h3>AI・データ活用</h3>
+        <p>リスト精査・スコアリング・メッセージ最適化にAIを活用。人の判断力とデータの客観性を掛け合わせ、精度を継続的に向上。</p>
+      </div>
+    </div>
+    <div class="not-outsource">
+      ADRは「営業代行」ではありません。BDRでもSDRでもない。<br>
+      エンタープライズの意思決定者に直接届く、<em>"選ばれた機会"</em>を供給するプロダクトです。
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <div class="container">
+    <h2>御社に合わないアポは、<br>1件もいりません。</h2>
+    <p>量ではなく、"当たる商談"だけを。<br>まずは御社のターゲット設計から、一緒に始めませんか。</p>
+    <a href="#" class="btn-primary">無料相談はこちら</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>&copy; DigiMan Inc.</p>
+</footer>
+
+</body>
+</html>
